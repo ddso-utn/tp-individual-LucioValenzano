@@ -1,4 +1,4 @@
-const BASE_URL = "http://192.168.0.42:3000/api";
+const BASE_URL = "http://10.0.2.2:3000/api";
 
 async function request(path, options = {}) {
     const res = await fetch(`${BASE_URL}${path}`, {

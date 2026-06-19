@@ -19,7 +19,7 @@ export default function CrearPedidoScreen({ route, navigation }) {
         requerimientos,
       });
       Alert.alert("¡Listo!", "Tu pedido fue creado", [
-        { text: "Ver mis pedidos", onPress: () => navigation.navigate("Pedidos") },
+        { text: "Ver mis pedidos", onPress: () => navigation.navigate("PedidosTab") },
       ]);
     } catch (e) {
       Alert.alert("Error", e.message);
