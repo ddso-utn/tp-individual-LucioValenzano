@@ -3,6 +3,7 @@ const db = {
   categorias: [],
   gigs: [],
   pedidos: [],
+  cambiosEstado: [],
   mensajes: [],
   opiniones: [],
 };
