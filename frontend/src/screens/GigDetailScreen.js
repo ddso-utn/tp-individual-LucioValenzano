@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { api } from "../api/client";
+import { useUser } from "../context/UserContext";
 
 export default function GigDetailScreen({ route, navigation }) {
   const { gigId } = route.params;
   const [gig, setGig] = useState(null);
   const [opiniones, setOpiniones] = useState([]);
+  const { usuario } = useUser();
 
+  const esElDueño = gig && usuario.id === gig.vendedorId;
+  
   useEffect(() => {
     api.getGig(gigId).then(setGig);
     api.getOpinionesDeGig(gigId).then(setOpiniones);
@@ -29,6 +33,7 @@ export default function GigDetailScreen({ route, navigation }) {
           <Text style={styles.paqueteInfo}>
             ${paquete.precio} · {paquete.diasEntrega} días de entrega
           </Text>
+          {!esElDueño && (
           <TouchableOpacity
             style={styles.botonPedir}
             onPress={() =>
@@ -37,6 +42,10 @@ export default function GigDetailScreen({ route, navigation }) {
           >
             <Text style={styles.botonPedirTexto}>Pedir este paquete</Text>
           </TouchableOpacity>
+          )}
+          {esElDueño && (
+            <Text style={{ color: "#999", marginTop: 8 }}>Este es tu propio Gig</Text>
+          )}
         </View>
       ))}
 

@@ -13,6 +13,10 @@ function crearPedido({ clienteId, gigId, paqueteId, requerimientos }) {
     const gig = db.gigs.find((g) => g.id === gigId);
     if (!gig) throw new Error("Gig no encontrado"); 
 
+    if (clienteId === gig.vendedorId) {
+    throw new Error("No podés pedir tu propio Gig");
+    }
+
     const paquete = gig.paquetes.find((p) => p.id === paqueteId);
     if (!paquete) throw new Error("Paquete no encontrado para ese Gig");
 

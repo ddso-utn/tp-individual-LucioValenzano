@@ -1,6 +1,7 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { Ionicons } from "@expo/vector-icons";
 
 import GigsListScreen from "../screens/GigsListScreen";
 import GigDetailScreen from "../screens/GigDetailScreen";
@@ -36,10 +37,40 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Tab.Navigator>
-        <Tab.Screen name="ExplorarTab" component={ExplorarStack} options={{ title: "Explorar", headerShown: false }} />
-        <Tab.Screen name="PedidosTab" component={PedidosStack} options={{ title: "Pedidos", headerShown: false }} />
-        <Tab.Screen name="CrearGig" component={CrearGigScreen} options={{ title: "Publicar Gig" }} />
-        <Tab.Screen name="Perfil" component={PerfilScreen} options={{ title: "Perfil" }} />
+        <Tab.Screen
+          name="ExplorarTab"
+          component={ExplorarStack}
+          options={{
+            title: "Explorar",
+            headerShown: false,
+            tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="PedidosTab"
+          component={PedidosStack}
+          options={{
+            title: "Pedidos",
+            headerShown: false,
+            tabBarIcon: ({ color, size }) => <Ionicons name="list" size={size} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="CrearGig"
+          component={CrearGigScreen}
+          options={{
+            title: "Publicar Gig",
+            tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="Perfil"
+          component={PerfilScreen}
+          options={{
+            title: "Perfil",
+            tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
+          }}
+        />
       </Tab.Navigator>
     </NavigationContainer>
   );

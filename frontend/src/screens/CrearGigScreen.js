@@ -27,7 +27,7 @@ export default function CrearGigScreen({ navigation }) {
         ],
       });
       Alert.alert("¡Gig creado!", "", [
-        { text: "OK", onPress: () => navigation.navigate("Explorar") },
+        { text: "OK", onPress: () => navigation.navigate("ExplorarTab") },
       ]);
     } catch (e) {
       Alert.alert("Error", e.message);
