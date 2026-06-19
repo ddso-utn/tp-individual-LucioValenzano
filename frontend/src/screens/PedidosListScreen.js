@@ -17,7 +17,10 @@ export default function PedidosListScreen({ navigation }) {
   const [pedidos, setPedidos] = useState([]);
 
   const cargar = async () => {
-    const data = await api.getPedidosDeCliente(usuario.id);
+    const data =
+      usuario.rol === "freelancer"
+        ? await api.getPedidosDeVendedor(usuario.id)
+        : await api.getPedidosDeCliente(usuario.id);
     setPedidos(data);
   };
 

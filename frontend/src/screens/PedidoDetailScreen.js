@@ -17,8 +17,7 @@ export default function PedidoDetailScreen({ route }) {
   const [comentario, setComentario] = useState("");
 
   const cargarTodo = async () => {
-    const lista = await api.getPedidosDeCliente(""); // truco simple: traemos todos y filtramos
-    const todos = await api.getPedidosDeCliente(""); // ver nota abajo
+    const todos = await api.getTodosLosPedidos();
     const encontrado = todos.find((p) => p.id === pedidoId);
     setPedido(encontrado);
     const msjs = await api.getMensajes(pedidoId);

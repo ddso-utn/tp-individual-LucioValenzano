@@ -10,10 +10,11 @@ function crearPedido(req, res) {
     }
 }
 
-function listarPedidosPorCliente(req, res) {
-    const { clienteId } = req.query;
+function listarPedidos(req, res) {
+    const { clienteId, vendedorId } = req.query;
     let pedidos = db.pedidos;
     if (clienteId) pedidos = pedidos.filter((p) => p.clienteId === clienteId);
+    if (vendedorId) pedidos = pedidos.filter((p) => p.vendedorId === vendedorId);
     res.json(pedidos.map(pedidosService.enriquecerPedido));
 }
 
@@ -45,7 +46,7 @@ function cancelarPedido(req, res) {
 
 module.exports = {
     crearPedido,
-    listarPedidosPorCliente,
+    listarPedidos,
     listarPedidosPorGig,
     cambiarEstado,
     cancelarPedido,

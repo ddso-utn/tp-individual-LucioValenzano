@@ -30,6 +30,10 @@ export const api = {
 
     getPedidosDeCliente: (clienteId) => request(`/pedidos?clienteId=${clienteId}`),
 
+    getPedidosDeVendedor: (vendedorId) => request(`/pedidos?vendedorId=${vendedorId}`),
+
+    getTodosLosPedidos: () => request(`/pedidos`),
+
     getPedidosDeGig: (gigId) => request(`/pedidos/gig/${gigId}`),
 
     cambiarEstadoPedido: (id, body) =>
