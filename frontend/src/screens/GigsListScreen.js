@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   ordenRow: { flexDirection: "row", marginBottom: 12, gap: 8 },
   ordenBtn: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "#eee" },
   ordenBtnActivo: { backgroundColor: "#222" },
-  ordenTexto: { color: "#333" },
-  ordenTextoActivo: { color: "#fff" },
+  ordenTexto: { color: "#333", textTransform: "capitalize" },
+  ordenTextoActivo: { color: "#fff", textTransform: "capitalize" },
   card: {
     borderWidth: 1, borderColor: "#eee", borderRadius: 10,
     padding: 14, marginBottom: 10,
