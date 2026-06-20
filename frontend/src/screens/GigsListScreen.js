@@ -1,5 +1,5 @@
-import { useState, useCallback } from "react";
-import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { useState, useCallback, useEffect } from "react";
+import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { api } from "../api/client";
 
@@ -7,7 +7,13 @@ export default function GigsListScreen({ navigation }) {
   const [gigs, setGigs] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [ordenarPor, setOrdenarPor] = useState(null);
+  const [categorias, setCategorias] = useState([]);
+  const [categoriaId, setCategoriaId] = useState(null);
   const [cargando, setCargando] = useState(false);
+
+  useEffect(() => {
+    api.getCategorias().then(setCategorias);
+  }, []);
 
   const cargarGigs = async () => {
     setCargando(true);
@@ -15,6 +21,7 @@ export default function GigsListScreen({ navigation }) {
       const params = {};
       if (busqueda) params.busqueda = busqueda;
       if (ordenarPor) params.ordenarPor = ordenarPor;
+      if (categoriaId) params.categoriaId = categoriaId;
       const data = await api.getGigs(params);
       setGigs(data);
     } catch (e) {
@@ -27,7 +34,7 @@ export default function GigsListScreen({ navigation }) {
   useFocusEffect(
     useCallback(() => {
       cargarGigs();
-    }, [busqueda, ordenarPor])
+    }, [busqueda, ordenarPor, categoriaId])
   );
 
   return (
@@ -39,6 +46,32 @@ export default function GigsListScreen({ navigation }) {
         onChangeText={setBusqueda}
         onSubmitEditing={cargarGigs}
       />
+
+      <Text style={styles.subtitulo}>Categoría</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scrollChips}
+        contentContainerStyle={styles.scrollChipsContent}
+      >
+        <TouchableOpacity
+          style={[styles.ordenBtn, !categoriaId && styles.ordenBtnActivo]}
+          onPress={() => setCategoriaId(null)}
+        >
+          <Text style={!categoriaId ? styles.ordenTextoActivo : styles.ordenTexto}>Todas</Text>
+        </TouchableOpacity>
+        {categorias.map((cat) => (
+          <TouchableOpacity
+            key={cat.id}
+            style={[styles.ordenBtn, categoriaId === cat.id && styles.ordenBtnActivo]}
+            onPress={() => setCategoriaId(categoriaId === cat.id ? null : cat.id)}
+          >
+            <Text style={categoriaId === cat.id ? styles.ordenTextoActivo : styles.ordenTexto}>
+              {cat.nombre}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       <View style={styles.ordenRow}>
         {["precio", "puntaje", "fecha"].map((opcion) => (
@@ -89,8 +122,11 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: "#ddd", borderRadius: 8,
     padding: 10, marginBottom: 12,
   },
-  ordenRow: { flexDirection: "row", marginBottom: 12, gap: 8 },
-  ordenBtn: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "#eee" },
+  subtitulo: { fontWeight: "600", marginBottom: 6, color: "#555" },
+  scrollChips: { marginBottom: 12, maxHeight: 44 },
+  scrollChipsContent: { alignItems: "center" },
+  ordenRow: { flexDirection: "row", marginBottom: 12, gap: 8, flexWrap: "wrap" },
+  ordenBtn: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "#eee", marginRight: 8 },
   ordenBtnActivo: { backgroundColor: "#222" },
   ordenTexto: { color: "#333", textTransform: "capitalize" },
   ordenTextoActivo: { color: "#fff", textTransform: "capitalize" },
