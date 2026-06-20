@@ -3,32 +3,42 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView 
 import { api } from "../api/client";
 import { useUser } from "../context/UserContext";
 
+function nuevoPaqueteVacio() {
+  return { nombre: "", descripcion: "", precio: "", diasEntrega: "" };
+}
+
 export default function CrearGigScreen({ navigation }) {
   const { usuario } = useUser();
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
-  const [precioBasico, setPrecioBasico] = useState("");
-  const [diasBasico, setDiasBasico] = useState("");
+  const [paquetes, setPaquetes] = useState([nuevoPaqueteVacio()]);
+
+  const actualizarPaquete = (index, campo, valor) => {
+    setPaquetes((prev) => {
+      const copia = [...prev];
+      copia[index] = { ...copia[index], [campo]: valor };
+      return copia;
+    });
+  };
+
+  const agregarPaquete = () => setPaquetes((prev) => [...prev, nuevoPaqueteVacio()]);
+  const eliminarPaquete = (index) => setPaquetes((prev) => prev.filter((_, i) => i !== index));
 
   const crear = async () => {
     try {
       await api.crearGig({
         nombre,
         descripcion,
-        categoriaId: "3", // id de categoría del seed (Desarrollo Web)
+        categoriaId: "3",
         vendedorId: usuario.id,
-        paquetes: [
-          {
-            nombre: "Básico",
-            descripcion: "Paquete estándar",
-            precio: Number(precioBasico),
-            diasEntrega: Number(diasBasico),
-          },
-        ],
+        paquetes,
       });
       Alert.alert("¡Gig creado!", "", [
         { text: "OK", onPress: () => navigation.navigate("ExplorarTab") },
       ]);
+      setNombre("");
+      setDescripcion("");
+      setPaquetes([nuevoPaqueteVacio()]);
     } catch (e) {
       Alert.alert("Error", e.message);
     }
@@ -42,12 +52,47 @@ export default function CrearGigScreen({ navigation }) {
       <Text style={styles.label}>Descripción</Text>
       <TextInput style={styles.input} value={descripcion} onChangeText={setDescripcion} multiline />
 
-      <Text style={styles.label}>Precio paquete básico</Text>
-      <TextInput style={styles.input} value={precioBasico} onChangeText={setPrecioBasico} keyboardType="numeric" />
+      <Text style={styles.seccion}>Paquetes</Text>
+      {paquetes.map((paquete, index) => (
+        <View key={index} style={styles.paqueteCard}>
+          <Text style={styles.label}>Nombre del paquete</Text>
+          <TextInput
+            style={styles.input}
+            value={paquete.nombre}
+            onChangeText={(v) => actualizarPaquete(index, "nombre", v)}
+          />
+          <Text style={styles.label}>Descripción</Text>
+          <TextInput
+            style={styles.input}
+            value={paquete.descripcion}
+            onChangeText={(v) => actualizarPaquete(index, "descripcion", v)}
+          />
+          <Text style={styles.label}>Precio</Text>
+          <TextInput
+            style={styles.input}
+            value={paquete.precio}
+            onChangeText={(v) => actualizarPaquete(index, "precio", v)}
+            keyboardType="numeric"
+          />
+          <Text style={styles.label}>Días de entrega</Text>
+          <TextInput
+            style={styles.input}
+            value={paquete.diasEntrega}
+            onChangeText={(v) => actualizarPaquete(index, "diasEntrega", v)}
+            keyboardType="numeric"
+          />
+          {paquetes.length > 1 && (
+            <TouchableOpacity onPress={() => eliminarPaquete(index)}>
+              <Text style={styles.eliminar}>Eliminar este paquete</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ))}
 
-      <Text style={styles.label}>Días de entrega</Text>
-      <TextInput style={styles.input} value={diasBasico} onChangeText={setDiasBasico} keyboardType="numeric" />
-
+      <TouchableOpacity style={styles.botonSecundario} onPress={agregarPaquete}>
+        <Text style={styles.botonSecundarioTexto}>+ Agregar otro paquete</Text>
+      </TouchableOpacity>
+  
       <TouchableOpacity style={styles.boton} onPress={crear}>
         <Text style={styles.botonTexto}>Publicar Gig</Text>
       </TouchableOpacity>
@@ -59,6 +104,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: "#fff" },
   label: { fontWeight: "600", marginTop: 12, marginBottom: 4 },
   input: { borderWidth: 1, borderColor: "#ddd", borderRadius: 8, padding: 10 },
-  boton: { backgroundColor: "#222", borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 24 },
+  seccion: { fontSize: 18, fontWeight: "bold", marginTop: 20, marginBottom: 8 },
+  paqueteCard: { borderWidth: 1, borderColor: "#eee", borderRadius: 10, padding: 12, marginBottom: 12 },
+  eliminar: { color: "#c0392b", marginTop: 8, textAlign: "right" },
+  botonSecundario: { borderWidth: 1, borderColor: "#222", borderRadius: 8, paddingVertical: 10, alignItems: "center", marginBottom: 16 },
+  botonSecundarioTexto: { color: "#222", fontWeight: "600" },
+  boton: { backgroundColor: "#222", borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 8, marginBottom: 40 },
   botonTexto: { color: "#fff", fontWeight: "600" },
 });
