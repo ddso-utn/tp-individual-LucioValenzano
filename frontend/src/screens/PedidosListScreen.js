@@ -12,16 +12,40 @@ const COLORES_ESTADO = {
   CANCELADO: "#c0392b",
 };
 
+function PedidoCard({ item, navigation }) {
+  return (
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => navigation.navigate("PedidoDetail", { pedidoId: item.id })}
+    >
+      <Text style={styles.cardTitulo}>{item.paquete.nombre}</Text>
+      <View style={[styles.badge, { backgroundColor: COLORES_ESTADO[item.estado] }]}>
+        <Text style={styles.badgeTexto}>{item.estado}</Text>
+      </View>
+      {item.estado === "CONFIRMADO" && item.diasRestantes !== null && (
+        <Text style={styles.diasRestantes}>
+          {item.diasRestantes >= 0
+            ? `Quedan ${item.diasRestantes} día(s) para la entrega`
+            : "Entrega vencida"}
+        </Text>
+      )}
+      <Text style={styles.total}>${item.total}</Text>
+    </TouchableOpacity>
+  );
+}
+
 export default function PedidosListScreen({ navigation }) {
   const { usuario } = useUser();
-  const [pedidos, setPedidos] = useState([]);
+  const [comoCliente, setComoCliente] = useState([]);
+  const [comoVendedor, setComoVendedor] = useState([]);
 
   const cargar = async () => {
-    const data =
-      usuario.rol === "freelancer"
-        ? await api.getPedidosDeVendedor(usuario.id)
-        : await api.getPedidosDeCliente(usuario.id);
-    setPedidos(data);
+    const [pedidosCliente, pedidosVendedor] = await Promise.all([
+      api.getPedidosDeCliente(usuario.id),
+      api.getPedidosDeVendedor(usuario.id),
+    ]);
+    setComoCliente(pedidosCliente);
+    setComoVendedor(pedidosVendedor);
   };
 
   useFocusEffect(
@@ -32,31 +56,20 @@ export default function PedidosListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <Text style={styles.seccion}>Pedidos que hice (como comprador)</Text>
       <FlatList
-        data={pedidos}
+        data={comoCliente}
         keyExtractor={(item) => item.id}
-        onRefresh={cargar}
-        refreshing={false}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() => navigation.navigate("PedidoDetail", { pedidoId: item.id })}
-          >
-            <Text style={styles.cardTitulo}>{item.paquete.nombre}</Text>
-            <View style={[styles.badge, { backgroundColor: COLORES_ESTADO[item.estado] }]}>
-              <Text style={styles.badgeTexto}>{item.estado}</Text>
-            </View>
-            {item.estado === "CONFIRMADO" && item.diasRestantes !== null && (
-              <Text style={styles.diasRestantes}>
-                {item.diasRestantes >= 0
-                  ? `Quedan ${item.diasRestantes} día(s) para la entrega`
-                  : "Entrega vencida"}
-              </Text>
-            )}
-            <Text style={styles.total}>${item.total}</Text>
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={<Text style={styles.vacio}>Todavía no tenés pedidos</Text>}
+        renderItem={({ item }) => <PedidoCard item={item} navigation={navigation} />}
+        ListEmptyComponent={<Text style={styles.vacio}>No hiciste pedidos</Text>}
+      />
+
+      <Text style={styles.seccion}>Pedidos que recibí (sobre mis Gigs)</Text>
+      <FlatList
+        data={comoVendedor}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <PedidoCard item={item} navigation={navigation} />}
+        ListEmptyComponent={<Text style={styles.vacio}>No recibiste pedidos</Text>}
       />
     </View>
   );
@@ -64,11 +77,12 @@ export default function PedidosListScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: "#fff" },
+  seccion: { fontSize: 16, fontWeight: "bold", marginTop: 12, marginBottom: 8 },
   card: { borderWidth: 1, borderColor: "#eee", borderRadius: 10, padding: 14, marginBottom: 10 },
   cardTitulo: { fontSize: 16, fontWeight: "bold", marginBottom: 6 },
   badge: { alignSelf: "flex-start", borderRadius: 12, paddingVertical: 4, paddingHorizontal: 10, marginBottom: 6 },
   badgeTexto: { color: "#fff", fontSize: 12, fontWeight: "600" },
   diasRestantes: { color: "#555", marginBottom: 4 },
   total: { fontWeight: "600" },
-  vacio: { textAlign: "center", marginTop: 40, color: "#999" },
+  vacio: { textAlign: "center", color: "#999", marginBottom: 16 },
 });
