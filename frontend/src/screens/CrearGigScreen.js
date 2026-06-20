@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView } from "react-native";
 import { api } from "../api/client";
 import { useUser } from "../context/UserContext";
@@ -12,6 +12,12 @@ export default function CrearGigScreen({ navigation }) {
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [paquetes, setPaquetes] = useState([nuevoPaqueteVacio()]);
+  const [categorias, setCategorias] = useState([]);
+  const [categoriaId, setCategoriaId] = useState(null);
+
+  useEffect(() => {
+    api.getCategorias().then(setCategorias);
+  }, []);
 
   const actualizarPaquete = (index, campo, valor) => {
     setPaquetes((prev) => {
@@ -29,7 +35,7 @@ export default function CrearGigScreen({ navigation }) {
       await api.crearGig({
         nombre,
         descripcion,
-        categoriaId: "3",
+        categoriaId,
         vendedorId: usuario.id,
         paquetes,
       });
@@ -38,6 +44,7 @@ export default function CrearGigScreen({ navigation }) {
       ]);
       setNombre("");
       setDescripcion("");
+      setCategoriaId(null);
       setPaquetes([nuevoPaqueteVacio()]);
     } catch (e) {
       Alert.alert("Error", e.message);
@@ -51,6 +58,21 @@ export default function CrearGigScreen({ navigation }) {
 
       <Text style={styles.label}>Descripción</Text>
       <TextInput style={styles.input} value={descripcion} onChangeText={setDescripcion} multiline />
+
+      <Text style={styles.label}>Categoría</Text>
+        <View style={styles.categoriasRow}>
+          {categorias.map((cat) => (
+            <TouchableOpacity
+              key={cat.id}
+              style={[styles.chip, categoriaId === cat.id && styles.chipActivo]}
+              onPress={() => setCategoriaId(cat.id)}
+            >
+              <Text style={categoriaId === cat.id ? styles.chipTextoActivo : styles.chipTexto}>
+                {cat.nombre}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
       <Text style={styles.seccion}>Paquetes</Text>
       {paquetes.map((paquete, index) => (
@@ -111,4 +133,9 @@ const styles = StyleSheet.create({
   botonSecundarioTexto: { color: "#222", fontWeight: "600" },
   boton: { backgroundColor: "#222", borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 8, marginBottom: 40 },
   botonTexto: { color: "#fff", fontWeight: "600" },
+  categoriasRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
+  chip: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: "#eee" },
+  chipActivo: { backgroundColor: "#222" },
+  chipTexto: { color: "#333" },
+  chipTextoActivo: { color: "#fff" },
 });

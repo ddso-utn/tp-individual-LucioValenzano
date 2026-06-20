@@ -18,11 +18,13 @@ export const api = {
         const query = new URLSearchParams(params).toString();
         return request(`/gigs${query ? `?${query}` : ""}`);
     },
-
+    
     getGig: (id) => request(`/gigs/${id}`),
-
+    
     crearGig: (body) => request("/gigs", { method: "POST", body: JSON.stringify(body) }),
-
+    
+    actualizarGig: (id, body) => request(`/gigs/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+    
     getOpinionesDeGig: (gigId) => request(`/gigs/${gigId}/opiniones`),  
 
     // Pedidos
@@ -50,4 +52,7 @@ export const api = {
     
     enviarMensaje: (pedidoId, body) =>
         request(`/pedidos/${pedidoId}/mensajes`, { method: "POST", body: JSON.stringify(body) }),
+
+    // Categorías
+    getCategorias: () => request("/categorias"),
 };
