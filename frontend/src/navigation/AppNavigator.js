@@ -10,6 +10,8 @@ import PedidosListScreen from "../screens/PedidosListScreen";
 import PedidoDetailScreen from "../screens/PedidoDetailScreen";
 import CrearGigScreen from "../screens/CrearGigScreen";
 import PerfilScreen from "../screens/PerfilScreen";
+import EditarGigScreen from "../screens/EditarGigScreen";
+import PedidosDelGigScreen from "../screens/PedidosDelGigScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -20,6 +22,8 @@ function ExplorarStack() {
       <Stack.Screen name="Explorar" component={GigsListScreen} />
       <Stack.Screen name="GigDetail" component={GigDetailScreen} options={{ title: "Detalle del Gig" }} />
       <Stack.Screen name="CrearPedido" component={CrearPedidoScreen} options={{ title: "Nuevo pedido" }} />
+      <Stack.Screen name="EditarGig" component={EditarGigScreen} options={{ title: "Editar Gig" }} />
+      <Stack.Screen name="PedidosDelGig" component={PedidosDelGigScreen} options={{ title: "Pedidos del Gig" }} />
     </Stack.Navigator>
   );
 }

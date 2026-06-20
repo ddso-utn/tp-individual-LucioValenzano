@@ -93,4 +93,60 @@ function crearGig(req, res) {
     res.status(201).json(nuevoGig);
 }
 
-module.exports = { listarGigs, obtenerGigPorId, crearGig };
+function actualizarGig(req, res) {
+    const gig = db.gigs.find((g) => g.id === req.params.id);
+    if (!gig) return res.status(404).json({ error: "Gig no encontrado" });
+
+    const { nombre, descripcion, categoriaId, vendedorId, paquetes, multimedia } = req.body;
+
+    if (vendedorId !== gig.vendedorId) {
+        return res.status(403).json({ error: "Solo el dueño del Gig puede editarlo" });
+    }
+
+    if (!nombre || typeof nombre !== "string" || !nombre.trim()) {
+        return res.status(400).json({ error: "El nombre es obligatorio" });
+    }
+    if (!descripcion || typeof descripcion !== "string" || !descripcion.trim()) {
+        return res.status(400).json({ error: "La descripción es obligatoria" });
+    }
+
+    let categoria = gig.categoria;
+    if (categoriaId) {
+      const cat = db.categorias.find((c) => c.id === categoriaId);
+        if (!cat) return res.status(400).json({ error: "Categoría inválida" });
+        categoria = cat;
+    }
+
+    if (!Array.isArray(paquetes) || paquetes.length === 0) {
+        return res.status(400).json({ error: "Debe incluir al menos un paquete" });
+    }
+    for (const p of paquetes) {
+        if (!p.nombre || typeof p.nombre !== "string" || !p.nombre.trim()) {
+            return res.status(400).json({ error: "Cada paquete necesita un nombre" });
+        }
+        const precio = Number(p.precio);
+        if (isNaN(precio) || precio <= 0) {
+            return res.status(400).json({ error: `Precio inválido en el paquete "${p.nombre}"` });
+        }
+        const dias = Number(p.diasEntrega);
+        if (isNaN(dias) || dias <= 0 || !Number.isInteger(dias)) {
+            return res.status(400).json({ error: `Días de entrega inválidos en el paquete "${p.nombre}"` });
+        }
+    }
+
+    gig.nombre = nombre.trim();
+    gig.descripcion = descripcion.trim();
+    gig.categoria = categoria;
+    gig.multimedia = multimedia || gig.multimedia;
+    gig.paquetes = paquetes.map((p) => ({
+        id: p.id || nextId(), // si ya tenía id lo mantiene, si es nuevo le crea uno
+        nombre: p.nombre.trim(),
+        descripcion: p.descripcion || "",
+        precio: Number(p.precio),
+        diasEntrega: Number(p.diasEntrega),
+    }));
+
+    res.json(gig);
+}
+
+module.exports = { listarGigs, obtenerGigPorId, crearGig, actualizarGig };
