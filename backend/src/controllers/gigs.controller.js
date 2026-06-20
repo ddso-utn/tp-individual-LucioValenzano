@@ -39,23 +39,54 @@ function obtenerGigPorId(req, res) {
 function crearGig(req, res) {
     const { nombre, descripcion, categoriaId, vendedorId, paquetes, multimedia } = req.body;
 
-    if (!nombre || !descripcion || !categoriaId || !vendedorId || !paquetes?.length) {
-        return res.status(400).json({ error: "Faltan campos obligatorios" });
+    // validaciones
+    if (!nombre || typeof nombre !== "string" || !nombre.trim()) {
+        return res.status(400).json({ error: "El nombre es obligatorio" });
     }
+    if (!descripcion || typeof descripcion !== "string" || !descripcion.trim()) {
+        return res.status(400).json({ error: "La descripción es obligatoria" });
+    }
+    if (!categoriaId) return res.status(400).json({ error: "Falta la categoría" });
 
     const categoria = db.categorias.find((c) => c.id === categoriaId);
     if (!categoria) return res.status(400).json({ error: "Categoría inválida" });
+    
+    if (!vendedorId) return res.status(400).json({ error: "Falta el vendedor" });
+
+    if (!Array.isArray(paquetes) || paquetes.length === 0) {
+        return res.status(400).json({ error: "Debe incluir al menos un paquete" });
+    }
+
+    for (const p of paquetes) {
+        if (!p.nombre || typeof p.nombre !== "string" || !p.nombre.trim()) {
+            return res.status(400).json({ error: "Cada paquete necesita un nombre" });
+      }
+      const precio = Number(p.precio);
+      if (isNaN(precio) || precio <= 0) {
+            return res.status(400).json({ error: `Precio inválido en el paquete "${p.nombre}"` });
+      }
+      const dias = Number(p.diasEntrega);
+      if (isNaN(dias) || dias <= 0 || !Number.isInteger(dias)) {
+            return res.status(400).json({ error: `Días de entrega inválidos en el paquete "${p.nombre}"` });
+      }
+    }
 
     const nuevoGig = {
+      id: nextId(),
+      nombre: nombre.trim(),
+      descripcion: descripcion.trim(),
+      categoria,
+      multimedia: multimedia || [],
+      vendedorId,
+      puntuacionPromedio: 0,
+      fechaPublicacion: new Date().toISOString(),
+      paquetes: paquetes.map((p) => ({
         id: nextId(),
-        nombre,
-        descripcion,
-        categoria,
-        multimedia: multimedia || [],
-        vendedorId,
-        puntuacionPromedio: 0,
-        fechaPublicacion: new Date().toISOString(),
-        paquetes: paquetes.map((p) => ({ id: nextId(), ...p })),
+        nombre: p.nombre.trim(),
+        descripcion: p.descripcion || "",
+        precio: Number(p.precio),
+        diasEntrega: Number(p.diasEntrega),
+      })),
     };
 
     db.gigs.push(nuevoGig);
